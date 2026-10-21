@@ -5,6 +5,7 @@ import com.intellij.ui.dualView.TableCellRendererWrapper
 import com.intellij.ui.scale.ScaleContext
 import com.intellij.util.ui.UIUtil
 import com.intellij.vcs.log.VcsLogHighlighter
+import com.intellij.vcs.log.VcsRef
 import com.intellij.vcs.log.graph.PrintElement
 import com.intellij.vcs.log.paint.GraphCellPainter
 import com.intellij.vcs.log.ui.render.GraphCommitCell
@@ -34,6 +35,7 @@ import javax.swing.table.TableCellRenderer
  * - the column's cell controller hit-tests no graph elements, so clicks on the old graph area do nothing.
  *
  * Reference labels of the Commit column and of their tooltip are recoloured with the commit's lane colour, like Git Graph.
+ * Labels of `claude/` branches are left out.
  */
 internal object DefaultGraphHider {
     private val LOG = logger<DefaultGraphHider>()
@@ -83,9 +85,19 @@ private object NoGraphPainter : GraphCellPainter {
     override fun getElementUnderCursor(scaleContext: ScaleContext, printElements: Collection<PrintElement>, x: Int, y: Int): PrintElement? = null
 }
 
+/** Worktree branches of Claude Code sessions, local `claude/x` or remote `origin/claude/x`. */
+private fun isClaudeBranch(ref: VcsRef): Boolean {
+    // Git ref types are `SimpleRefType`s named after their kind, see `GitRefManager`
+    val branch = if (ref.type.toString() == "REMOTE_BRANCH") ref.name.substringAfter('/') else ref.name
+    return branch.startsWith("claude/")
+}
+
+/** Cell without print elements and without labels of Claude branches. */
 private fun withoutGraph(value: Any?): Any? = when {
-    value is GraphCommitCell.RealCommit && value.printElements.isNotEmpty() ->
-        GraphCommitCell.RealCommit(value.commitId, value.text, value.refsToThisCommit, value.bookmarksToThisCommit, emptyList(), value.isLoading)
+    value is GraphCommitCell.RealCommit && (value.printElements.isNotEmpty() || value.refsToThisCommit.any(::isClaudeBranch)) ->
+        GraphCommitCell.RealCommit(
+            value.commitId, value.text, value.refsToThisCommit.filterNot(::isClaudeBranch), value.bookmarksToThisCommit, emptyList(), value.isLoading,
+        )
     value is GraphCommitCell.NewCommit && value.printElements.isNotEmpty() -> GraphCommitCell.NewCommit(emptyList())
     else -> value
 }

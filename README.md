@@ -15,6 +15,8 @@ Plugin cho IntelliJ IDEA, vẽ lại graph trong tab Log (VCS Log) theo kiểu e
   - Chấm vòng rỗng trên cột Graph.
   - Mô tả commit in đậm.
 - Nhãn branch/tag trong cột Commit (và trong tooltip của nhãn) lấy màu lane của commit.
+- Ẩn nhãn của các branch có tiền tố `claude/` trong cột Commit.
+  - Gồm cả branch local `claude/...` và remote `origin/claude/...`.
 
 ## Yêu cầu
 
@@ -58,7 +60,7 @@ Các task khác:
 |---|---|
 | `GraphLayout.kt` | Thuật toán chia lane.<br />Port từ `determinePath` trong `web/graph.ts` của Git Graph. |
 | `GitGraphColumn.kt` | Cột Graph (extension point `vcsLogCustomColumn`) và renderer vẽ graph. |
-| `DefaultGraphHider.kt` | Ẩn graph mặc định trong cột Commit.<br />Đổi màu nhãn branch/tag và tooltip của nhãn theo lane. |
+| `DefaultGraphHider.kt` | Ẩn graph mặc định trong cột Commit.<br />Đổi màu nhãn branch/tag và tooltip của nhãn theo lane.<br />Ẩn nhãn của branch `claude/`. |
 | `HeadHighlighter.kt` | In đậm mô tả của commit HEAD (extension point `logHighlighterFactory`). |
 
 ## Hạn chế
