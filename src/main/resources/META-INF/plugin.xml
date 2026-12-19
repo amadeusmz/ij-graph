@@ -10,9 +10,18 @@
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.vcs</depends>
+    <depends>Git4Idea</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <vcsLogCustomColumn implementation="dev.ijgraph.GitGraphColumn"/>
         <logHighlighterFactory implementation="dev.ijgraph.HeadHighlighterFactory"/>
     </extensions>
+
+    <actions>
+        <group id="ijgraph.MergeBase">
+            <action id="ijgraph.FindMergeBase" class="dev.ijgraph.FindMergeBaseAction"/>
+            <action id="ijgraph.CompareMergeBase" class="dev.ijgraph.CompareMergeBaseAction"/>
+            <add-to-group group-id="Git.Branch.Backend" anchor="after" relative-to-action="Git.Ref.Diff.With.Local"/>
+        </group>
+    </actions>
 </idea-plugin>

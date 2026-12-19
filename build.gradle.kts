@@ -21,6 +21,9 @@ dependencies {
     intellijPlatform {
         if (localIde != null) local(localIde) else intellijIdea(providers.gradleProperty("platformVersion"))
         bundledModules("intellij.platform.vcs.log", "intellij.platform.vcs.log.graph", "intellij.platform.vcs.log.impl")
+        bundledPlugin("Git4Idea")
+        bundledModules("intellij.vcs.git.shared", "intellij.platform.vcs.dvcs", "intellij.platform.vcs.dvcs.impl")
+        bundledModules("intellij.platform.vcs.core", "intellij.platform.vcs.shared", "intellij.platform.vcs.impl", "intellij.platform.vcs.impl.shared")
         pluginVerifier()
     }
     testImplementation("junit:junit:4.13.2")

@@ -17,6 +17,11 @@ Plugin cho IntelliJ IDEA, vẽ lại graph trong tab Log (VCS Log) theo kiểu e
 - Nhãn branch/tag trong cột Commit (và trong tooltip của nhãn) lấy màu lane của commit.
 - Ẩn nhãn của các branch có tiền tố `claude/` trong cột Commit.
   - Gồm cả branch local `claude/...` và remote `origin/claude/...`.
+- Menu chuột phải của branch trong cửa sổ Git có thêm hai nút:
+  - **Find Merge Base with HEAD**: trỏ tới commit merge base của branch đó và HEAD.
+    - Nếu filter hiện tại của Log đang ẩn commit này thì hiện thông báo.
+  - **Compare Merge Base with Working Tree**: so sánh merge base với working tree.
+    - Gồm cả thay đổi chưa commit, không gồm file chưa được git theo dõi.
 
 ## Yêu cầu
 
@@ -62,9 +67,11 @@ Các task khác:
 | `GitGraphColumn.kt` | Cột Graph (extension point `vcsLogCustomColumn`) và renderer vẽ graph. |
 | `DefaultGraphHider.kt` | Ẩn graph mặc định trong cột Commit.<br />Đổi màu nhãn branch/tag và tooltip của nhãn theo lane.<br />Ẩn nhãn của branch `claude/`. |
 | `HeadHighlighter.kt` | In đậm mô tả của commit HEAD (extension point `logHighlighterFactory`). |
+| `MergeBaseActions.kt` | Hai nút merge base trong menu chuột phải của branch. |
 
 ## Hạn chế
 
+- Hai nút merge base bị ẩn khi branch được chọn cùng lúc ở nhiều repo.
 - Plugin dùng internal API và reflection của VCS Log, có thể hỏng khi IntelliJ đổi code nội bộ.
   - Khi reflection thất bại, plugin chỉ ghi cảnh báo vào log.
   - Lúc đó vùng graph cũ có thể vẫn nhận click, nhãn giữ màu mặc định.
